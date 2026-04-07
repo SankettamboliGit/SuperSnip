@@ -1,6 +1,4 @@
 customtkinter
 Pillow
-keyboard
-requests
 pytesseract
 google-generativeai

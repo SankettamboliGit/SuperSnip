@@ -15,10 +15,19 @@ class OCREngine:
         """
         self.settings = settings_manager
         self.model = None
-        if self.settings and getattr(self.settings, 'api_key', None):
+        self._last_configured_key = None
+        self._ensure_gemini()
+
+    def _ensure_gemini(self):
+        if not self.settings:
+            return
+            
+        current_key = getattr(self.settings, 'api_key', None)
+        if current_key and current_key != self._last_configured_key:
              try:
-                genai.configure(api_key=self.settings.api_key)
+                genai.configure(api_key=current_key)
                 self.model = genai.GenerativeModel('gemini-1.5-flash')
+                self._last_configured_key = current_key
              except:
                 pass # Fail silently at init, will fallback later
 
@@ -27,6 +36,7 @@ class OCREngine:
         Tries Gemini Vision first; on failure falls back to Tesseract.
         Provides explicit error messages for missing dependencies.
         """
+        self._ensure_gemini()
         # 1. Gemini Vision (high accuracy) if available
         if self.model:
             try:

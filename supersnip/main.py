@@ -3,25 +3,21 @@ import threading
 import sys
 import json
 from ctypes import windll
+import webbrowser
+import urllib.parse
+import io
+import subprocess
+import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Local Imports
 from .theme import *
 from .ui_components import HoverButton, GlassFrame, CTkToolTip
 from .overlay import CaptureOverlay
-from .theme import *
-from .ui_components import HoverButton, GlassFrame, CTkToolTip
-from .overlay import CaptureOverlay
-from .theme import *
-from .ui_components import HoverButton, GlassFrame, CTkToolTip
-from .overlay import CaptureOverlay
 from .ocr_engine import OCREngine
 from .ai_engine import LLMEngine, PromptRouter
-import webbrowser
-import urllib.parse
-import io
-import subprocess
-
-import os
 
 # --- Configuration Management (Merged) ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +78,6 @@ class SnipToolbar(ctk.CTkToplevel):
         # Width: 520px (Tighter layout). Height: 220px (Fixed). Toolbar (48) + Preview (84) + AI (84) + Padding (~4)
         WIDTH = 520
         HEIGHT = 220
-        sw = self.winfo_screenwidth()
         sw = self.winfo_screenwidth()
         self.geometry(f"{WIDTH}x{HEIGHT}+{sw//2 - WIDTH//2}+100")
         
@@ -197,7 +192,6 @@ class SnipToolbar(ctk.CTkToplevel):
         self.preview_textbox.configure(state="normal")
         self.preview_textbox.delete("0.0", "end")
         self.preview_textbox.configure(state="disabled")
-        self.preview_textbox.configure(state="disabled")
         # Do not force hide AI panel; allow it to persist
         # if self.ai_panel_visible:
         #    self.toggle_ai_panel(False)
@@ -233,7 +227,7 @@ class SnipToolbar(ctk.CTkToplevel):
                 self.master.update()
                 self.update_preview_text("AI Text Copied!")
         except Exception as e:
-            print(f"Copy AI failed: {e}")
+            logger.exception(f"Copy AI failed: {e}")
 
     def reset_all(self):
         # Clear UI
@@ -272,8 +266,7 @@ class SnipToolbar(ctk.CTkToplevel):
     def toggle_ai_panel(self, show: bool):
         if show:
             # Expand window significantly (vertical) for massive AI box
-            # Expand window significantly (vertical) for massive AI box
-            self.geometry(f"520x700")
+            self.geometry(f"{TOOLBAR_WIDTH}x{TOOLBAR_EXPANDED_HEIGHT}")
             self.content_area.pack(fill="both", expand=True, padx=GRID, pady=(0, GRID))
             
             # Pack AI frame to share space
@@ -386,7 +379,7 @@ class SuperSnipApp(ctk.CTk):
                 subprocess.run(cmd, shell=True)
                 self.toolbar_window.update_preview_text("Copied to Clipboard!")
             except Exception as e:
-                print(f"Copy failed: {e}")
+                logger.exception(f"Copy failed: {e}")
                 self.toolbar_window.update_preview_text("Copy failed.")
 
     def process_ocr_only(self, image):

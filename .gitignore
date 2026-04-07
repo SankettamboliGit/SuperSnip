@@ -1,0 +1,6 @@
+supersnip/api_key.json
+__pycache__/
+*.pyc
+*.egg-info/
+.vscode/
+.idea/
